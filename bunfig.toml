@@ -1,0 +1,23 @@
+[test]
+coverage = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "coverage"
+# Coverage is reported only for the 10 selected modules (test plan, Table B.2).
+# .internal/ is assumed to work (assignment brief), and the unselected public
+# src/ files below are only pulled in transitively by the selected modules.
+coveragePathIgnorePatterns = [
+  "**/.internal/**",
+  "tests/**",
+  "src/isArguments.js",
+  "src/isArrayLike.js",
+  "src/isBuffer.js",
+  "src/isLength.js",
+  "src/isObject.js",
+  "src/isObjectLike.js",
+  "src/isSymbol.js",
+  "src/isTypedArray.js",
+  "src/keys.js",
+  "src/slice.js",
+  "src/toFinite.js",
+  "src/toInteger.js"
+]

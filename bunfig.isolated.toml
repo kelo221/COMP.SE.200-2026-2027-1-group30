@@ -1,0 +1,7 @@
+# Config for the isolated (mocked) suites: `bun run test:isolated`.
+# Kept separate so this run does not overwrite coverage/lcov.info, which is sent to Coveralls.
+[test]
+coverage = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "coverage-isolated"
+coveragePathIgnorePatterns = ["**/.internal/**", "tests/**"]

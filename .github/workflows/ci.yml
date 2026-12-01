@@ -1,0 +1,61 @@
+name: CI
+
+# Runs the unit test suites on every push and pull request and sends LCOV coverage to Coveralls.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies from the lockfile
+        id: install
+        run: bun install --frozen-lockfile
+
+      - name: Type-check test code
+        run: bun run typecheck
+
+      # Unit, pre-planned and AI-generated suites. Writes console output, coverage/lcov.info and report.xml.
+      # Tests that expose library defects are intentionally left failing, so this step is expected to fail
+      # until the defects are fixed. Later steps still run after a test failure (`!cancelled()`), so reports
+      # are produced, but they are skipped if setup failed or the run was cancelled.
+      - name: Run unit tests with coverage
+        run: bun run test:ci
+
+      # Isolated suites use mock.module(), which is process-wide, so they run in their own bun process.
+      - name: Run isolated (mocked) unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run test:ci:isolated
+
+      - name: Upload JUnit and coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            report.xml
+            report-isolated.xml
+            coverage/
+          if-no-files-found: warn
+
+      # Authenticates with the built-in GITHUB_TOKEN; no Coveralls repo token is stored in the repository.
+      - name: Send coverage to Coveralls
+        # Runs only if the test step actually produced an LCOV file.
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage/lcov.info
+          format: lcov

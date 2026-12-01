@@ -5,10 +5,17 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no tests are implemented yet \" && exit 1"
+    "test": "bun test ./tests/unit ./tests/planned ./tests/ai",
+    "test:isolated": "bun --config=bunfig.isolated.toml test ./tests/isolated",
+    "test:ci": "bun test ./tests/unit ./tests/planned ./tests/ai --reporter=junit --reporter-outfile=report.xml",
+    "test:ci:isolated": "bun --config=bunfig.isolated.toml test ./tests/isolated --reporter=junit --reporter-outfile=report-isolated.xml",
+    "typecheck": "tsc --noEmit"
   },
   "author": "",
   "license": "MIT",
   "dependencies": {},
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.0"
+  }
 }

@@ -1,0 +1,5 @@
+node_modules/
+coverage/
+coverage-isolated/
+report.xml
+report-isolated.xml

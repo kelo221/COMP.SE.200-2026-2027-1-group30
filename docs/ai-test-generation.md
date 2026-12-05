@@ -1,7 +1,101 @@
 # AI-generated test suites: generation record
 
-Raw material for the report section comparing self-designed and AI-generated suites. This file records
-how the suites were made and the measured results only; the comparison and reflection are for the students to write.
+Raw material for the report section comparing self-designed and AI-generated suites. This file records how the suites were made and the measured results only; the comparison and reflection are for the students to write.
+
+# Refreshed AI-generated test suites
+
+## Tool and date
+| | |
+| --- | --- |
+| Tool | M365 Copilot (TUNI) |
+| Date | 5.12.2026 |
+| Output | `tests/ai/ceil.ai.test.ts`, `tests/ai/filter.ai.test.ts` (committed with TypeScript typing fixes for successful compilation) |
+| Requested by | Roni Lehto |
+
+## Prompt A: `ceil.ai.test.ts`
+
+```
+Here is the "ceil" function of an e-commerce store context.
+This lives inside a previously created (and possibly unfinished)
+utility library that our group is currently testing, for figuring
+out if it is possible to use in the new store site.
+
+Create a bun:test compatible unit test case with TypeScript that
+tests EP/BVA edge cases, invalid inputs, expected values based on JSDoc.
+Create one "describe" block (i.e. "ceil – AI generated suite
+(M365 Copilot, context-rich)").
+
+[*** contents of ceil.js ***]
+```
+
+
+## Prompt B: `filter.ai.test.ts`
+
+```
+Create a bun:test TypeScript unit test suite for the following method.
+
+Use import filter from '../../src/filter.js', and
+describe('filter — AI-generated suite (M365 Copilot, minimal', ...).
+
+[*** contents of filter.js ***]
+```
+
+## Independence of prompts
+The prompts were given to two separate chat instances of M365 Copilot, thus, they were independent. Furthermore, no additional context (other than the prompts) of the test plan, internal files or previous prompts were given to the LLM.
+
+## Manual fixes
+In **Prompt A**, the only manual fix for successful compilation was updating the module import path, which was missing from the original prompt.
+
+In **Prompt B** minor manual fixes to TypeScript typings were done for successful compilation, but no functional changes to the actual tests had to be made.
+
+## Found issues
+
+### `ceil.ai.test.ts`
+
+**Failed tests pointing to previously found errors:**
+- **BUG-06**: ceil - negative zero loses its sign when precision is not 0
+  - Ceiling `-Number.EPSILON` produced `-0`, expected `0`
+
+**Failed tests not pointing to any previously created reports:**
+- Test `handles invalid precision inputs consistently`
+  - Ceiling with a non-numeric `precision` was expected to be `NaN`, but it was not (`ceil` defaults the precision to `0` when)
+  - Related to **BUG-05** but not directly equal
+  - **Possible hallucination/erroneous test case:** The JSDoc comment specifies that `precision` should be a number, and it seems to default to `0` when it's invalid. Giving further prompts or context to the LLM could resolve this.
+
+**Found errors that were not covered by the tests:**
+- **BUG-04**: Ceiling Infinity and -Infinity
+  - Test suite did not contain any Infinity values
+- **BUG-05**: Non-integer precisions
+  - Test suite covered passing an invalid string value as the precision argument, which lead to debatably an erroneous test
+  - Test suite covered passing `undefined` and `null` as the precision argument but no fractional or otherwise invalid number-like values
+
+### `filter.ai.test.ts`
+**Failed tests pointing to previously found errors:**
+- **BUG-01**: Filter returns array of empty array instead of empty array
+  - Test suite expected `[]` when no matching results should emerge or when nullish input is passed, thus it found `[[]]` being returned
+
+**Failed tests not pointing to any previously created reports:**
+
+*None*
+
+**Found errors that were not covered by the tests:**
+
+*None*
+
+
+## Remarks and notes
+
+- More context should be included when prompting AI-generated test cases
+- Differences between available LLMs may result in better or worse results: M365 Copilot is a general-purpose LLM, while other LLMs may be trained on more suitable materials
+- The two fully AI-generated tests found *some* of the already found issues, but **did not cover all edge cases**.
+- In the AI test suite of `ceil`, it could be debated that the failed test on an invalid precision (with a string value) is intended behavior, since passing `'abc'` resulted in the precision being `0`, which was revealed in manual testing
+- Manual fixes were required for TypeScript typing errors
+
+---
+
+# Original AI-generated test suites
+
+Here are the details of previously created AI-generated test suites, later replaced with contextless prompts on M365 Copilot.
 
 ## Tool and date
 
